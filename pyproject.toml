@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pyssp-workflow"
-version = "0.4.0"
+version = "0.4.1"
 description = "Composable build, run, compare, and verify workflows for SSP models."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -40,7 +40,7 @@ dependencies = [
   "pyssp-vv @ https://github.com/pyssporg/pyssp_vv/releases/download/v0.3.0/pyssp_vv-0.3.0-py3-none-any.whl",
   "sequence-extensions-flow @ https://github.com/pyssporg/sequence_extensions/releases/download/v3.2.0/sequence_extensions_flow-3.2.0-py3-none-any.whl",
   "pyssp-sysml @ https://github.com/pyssporg/pyssp_sysml/releases/download/v0.7.0/pyssp_sysml-0.7.0-py3-none-any.whl",
-  "pyfmi-interfaces @ https://github.com/pyssporg/pyfmi_interfaces/releases/download/v0.5.3/pyfmi_interfaces-0.5.3-py3-none-any.whl",
+  "pyfmi-interfaces @ https://github.com/pyssporg/pyfmi_interfaces/releases/download/v0.7.0/pyfmi_interfaces-0.7.0-py3-none-any.whl",
 ]
 
 [project.optional-dependencies]

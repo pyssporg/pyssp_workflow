@@ -42,7 +42,7 @@ pip install -e ".[dev]"
   sibling release assets: `experimental-pyssp-standard` `v0.9.4.dev0`,
   `pyssp-simulate` `v0.4.0`, `pyssp-vv` `v0.3.0`,
   `sequence-extensions-flow` `v3.2.0`, `pyssp-sysml` `v0.7.0`, and
-  `pyfmi-interfaces` `v0.5.3`.
+  `pyfmi-interfaces` `v0.7.0`.
 - `pyssp-sysml` and `pyfmi-interfaces` are install-only, never imports;
   `pycps-sysml` arrives transitively with one owner per pin.
 - Sibling tags must exist before this package is released; an unreleased tag
