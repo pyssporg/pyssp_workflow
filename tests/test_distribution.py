@@ -47,10 +47,21 @@ def test_only_the_dev_extra_is_shipped() -> None:
 
 
 def test_sysml_bundle_is_pinned_once_in_base_dependencies() -> None:
-    # pycps-sysml arrives transitively from both siblings. Listing it here
-    # would give the same pin two owners and let the three drift apart.
+    # pycps-sysml arrives transitively from the SysML siblings. Listing it here
+    # would give the same pin multiple owners and let them drift apart.
     requirements = _groups("project")["dependencies"]
 
-    assert {"pyssp-sysml", "pyfmi-interfaces"} <= _names(requirements)
+    assert {"pyssp-sysml", "pyfmi-sysml", "pyfmi-interfaces"} <= _names(requirements)
     assert "pycps-sysml" not in _names(requirements)
     assert len(requirements) == len(set(requirements))
+
+
+def test_builder_composition_uses_the_current_release_wheels() -> None:
+    requirements = set(_groups("project")["dependencies"])
+
+    assert {
+        "pycps-build @ https://github.com/pyssporg/pycps_build/releases/download/"
+        "v0.2.0/pycps_build-0.2.0-py3-none-any.whl",
+        "pyfmi-sysml @ https://github.com/pyssporg/pyfmi_sysml/releases/download/"
+        "v0.3.0/pyfmi_sysml-0.3.0-py3-none-any.whl",
+    } <= requirements

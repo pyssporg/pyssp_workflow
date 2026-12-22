@@ -40,11 +40,11 @@ pip install -e ".[dev]"
 
 - `dependencies`: the whole runtime set, as PEP 508 direct references to
   sibling release assets: `experimental-pyssp-standard` `v0.9.4.dev0`,
-  `pyssp-simulate` `v0.4.0`, `pyssp-vv` `v0.3.0`,
-  `sequence-extensions-flow` `v3.2.0`, `pyssp-sysml` `v0.7.0`, and
-  `pyfmi-interfaces` `v0.7.0`.
-- `pyssp-sysml` and `pyfmi-interfaces` are install-only, never imports;
-  `pycps-sysml` arrives transitively with one owner per pin.
+  `pycps-build` `v0.2.0`, `pyfmi-sysml` `v0.3.0`, `pyssp-simulate` `v0.4.0`,
+  `pyssp-vv` `v0.3.0`, `sequence-extensions-flow` `v3.2.0`,
+  `pyssp-sysml` `v0.7.0`, and `pyfmi-interfaces` `v0.7.0`.
+- Only `pyfmi-interfaces` is install-only; `pycps-sysml` arrives transitively
+  with one owner per pin.
 - Sibling tags must exist before this package is released; an unreleased tag
   makes the wheel uninstallable (see the `pyproject.toml` dependency comment).
 - During development the same capabilities are installed from their
@@ -55,8 +55,7 @@ pip install -e ".[dev]"
 ## Extras
 
 Only `dev`: `pytest>=8`, `ruff>=0.6`. Every capability is a base dependency,
-so no capability extra exists. The SysML siblings stay install-only: this
-package never imports them (`AD-006`).
+so no capability extra exists. `pyfmi-interfaces` stays install-only.
 
 ## Release assets
 

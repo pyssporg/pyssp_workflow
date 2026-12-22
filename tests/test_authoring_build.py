@@ -5,8 +5,19 @@ import shutil
 from pathlib import Path
 from zipfile import ZipFile
 
+import pycps_build
 import pytest
+from pycps_build import BuilderRegistry, DuplicateBuilderError
+from pyfmi_sysml import (
+    CsvBuilder,
+    FmuBuilder,
+    InteropBuilder,
+    MeToCsBuilder,
+    RprBuilder,
+    ScenarioBuilder,
+)
 from pyssp_standard import SSD, SSM, SSV, Component
+from pyssp_sysml.builder import SspBuilder
 
 from pyssp_workflow import authoring
 from pyssp_workflow.authoring import (
@@ -19,10 +30,81 @@ from pyssp_workflow.authoring import (
 from pyssp_workflow.authoring import build as authoring_build
 from pyssp_workflow.authoring import derive as authoring_derive
 from pyssp_workflow.authoring.fmu import _sync_fmu_dir, _write_mos
+from pyssp_workflow.authoring.registry import create_builder_registry
 from pyssp_workflow.binding import bind
 from pyssp_workflow.fixture import BuiltFixture
 
 OMC = shutil.which("omc")
+STANDARD_BUILDERS = (
+    ("fmu", FmuBuilder),
+    ("interop", InteropBuilder),
+    ("rpr", RprBuilder),
+    ("csv", CsvBuilder),
+    ("scenario", ScenarioBuilder),
+    ("me_to_cs", MeToCsBuilder),
+    ("ssp", SspBuilder),
+)
+STANDARD_IDS = tuple(sorted(builder_id for builder_id, _class in STANDARD_BUILDERS))
+
+
+class _AddonBuilder:
+    id = "addon"
+
+    def rank(self, part, architecture):
+        return None
+
+    def handles(self, part, architecture):
+        return False
+
+    def build(self, node, context):
+        raise NotImplementedError
+
+
+def test_create_builder_registry_is_public_and_has_exact_standard_builders() -> None:
+    registry = create_builder_registry()
+
+    assert authoring.create_builder_registry is create_builder_registry
+    assert "create_builder_registry" in authoring.__all__
+    assert isinstance(registry, BuilderRegistry)
+    assert registry.ids() == STANDARD_IDS
+    for builder_id, builder_class in STANDARD_BUILDERS:
+        assert type(registry.get(builder_id)) is builder_class
+
+
+def test_create_builder_registry_preserves_addon_identity() -> None:
+    addon = _AddonBuilder()
+
+    registry = create_builder_registry(addons=(addon,))
+
+    assert registry.get(addon.id) is addon
+    assert registry.ids() == tuple(sorted((*STANDARD_IDS, addon.id)))
+
+
+def test_create_builder_registry_returns_fresh_registries_and_standard_instances() -> None:
+    first = create_builder_registry()
+    second = create_builder_registry()
+
+    assert first is not second
+    for builder_id, _builder_class in STANDARD_BUILDERS:
+        assert first.get(builder_id) is not second.get(builder_id)
+
+
+def test_create_builder_registry_retains_duplicate_id_errors() -> None:
+    with pytest.raises(DuplicateBuilderError, match="^builder id already registered: fmu$"):
+        create_builder_registry(addons=(FmuBuilder(),))
+
+
+def test_create_builder_registry_never_uses_discovery(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden(*args, **kwargs):
+        raise AssertionError("implicit builder discovery is forbidden")
+
+    monkeypatch.setattr(pycps_build, "default_registry", forbidden)
+    monkeypatch.setattr(BuilderRegistry, "discover", forbidden)
+    monkeypatch.setattr(pycps_build.registry, "entry_points", forbidden)
+
+    assert create_builder_registry().ids() == STANDARD_IDS
 
 
 def _write_analysis_artifacts(analysis_dir: Path) -> None:

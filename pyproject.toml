@@ -20,22 +20,22 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering",
 ]
-# This package composes capabilities; it does not implement them. The six
-# distributions below are required: three are imported unconditionally
-# (binding, compare, authoring), and three cover the node layer and the SysML
-# install bundle. They are plain dependencies rather than extras so consumers
-# install one package.
+# This package composes capabilities; it does not implement them. Seven of the
+# eight distributions below supply imported or CLI capabilities, and
+# pyfmi-interfaces completes the SysML install bundle. They are plain
+# dependencies rather than extras so consumers install one package.
 #
 # Siblings are pinned to immutable release assets attached by that package's
 # `wheels.yml` workflow: the tag is `v<version>` and the asset is named
 # `<dist>-<version>-py3-none-any.whl`. A version whose tag has not been released
 # yet makes the wheel uninstallable, so release siblings before this package.
 #
-# pycps-sysml is deliberately absent: pyssp_sysml and pyfmi_interfaces both
-# declare it as a dependency, so it arrives transitively and has exactly one
-# owner per pin.
+# pycps-sysml is deliberately absent: the SysML siblings declare it as a
+# dependency, so it arrives transitively and has exactly one owner per pin.
 dependencies = [
   "experimental-pyssp-standard @ https://github.com/pyssporg/pyssp_standard_exp/releases/download/v0.9.4.dev0/experimental_pyssp_standard-0.9.4.dev0-py3-none-any.whl",
+  "pycps-build @ https://github.com/pyssporg/pycps_build/releases/download/v0.2.0/pycps_build-0.2.0-py3-none-any.whl",
+  "pyfmi-sysml @ https://github.com/pyssporg/pyfmi_sysml/releases/download/v0.3.0/pyfmi_sysml-0.3.0-py3-none-any.whl",
   "pyssp-simulate @ https://github.com/pyssporg/pyssp_simulate/releases/download/v0.4.0/pyssp_simulate-0.4.0-py3-none-any.whl",
   "pyssp-vv @ https://github.com/pyssporg/pyssp_vv/releases/download/v0.3.0/pyssp_vv-0.3.0-py3-none-any.whl",
   "sequence-extensions-flow @ https://github.com/pyssporg/sequence_extensions/releases/download/v3.2.0/sequence_extensions_flow-3.2.0-py3-none-any.whl",

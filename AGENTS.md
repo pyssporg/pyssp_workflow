@@ -54,6 +54,8 @@ retry. It does not implement the capabilities it composes.
 - **Explicit paths.** Public functions take paths and return paths or plain
   data. No ambient working-directory lookups, no open handles.
 - **No upstream types in public signatures** beyond the package that owns them.
+  Sole exception: `authoring.create_builder_registry` accepts
+  `pycps_build.Builder` addons and returns `pycps_build.BuilderRegistry`.
 - **Inputs are read-only.**
 
 `tests/test_layering.py` enforces the import rules. Fix the code, not the test.

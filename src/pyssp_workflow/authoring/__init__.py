@@ -1,9 +1,11 @@
-"""Authoring: SysML derivation, fixture build steps, and Modelica FMU build.
+"""Authoring: SysML derivation, fixture builds, and explicit builder composition.
 
-This module owns the command and build composition only. It invokes
-``pyssp_sysml`` and ``omc`` as subprocesses and exchanges SysML, SSP, SSV,
-SSM, and FMU artifacts with ``pyssp_standard``. It never imports
-``pyssp_sysml`` or ``pyssp_vv``.
+This module owns command and build composition only. SysML derivations invoke
+``pyssp_sysml`` and ``omc`` as subprocesses and exchange SysML, SSP, SSV, SSM,
+and FMU artifacts with ``pyssp_standard``. The builder registry factory imports
+public builders from ``pyfmi_sysml`` and ``pyssp_sysml.builder`` and registers
+fresh instances explicitly, without entry-point discovery. No authoring module
+imports ``pyssp_vv``.
 
 The build steps reset their output directory and leave their inputs untouched:
 ``architecture_dir`` and the legacy ``source_dir`` are read-only.
@@ -18,6 +20,7 @@ from pyssp_workflow.authoring.derive import (
 )
 from pyssp_workflow.authoring.fmu import build_fmu_from_modelica
 from pyssp_workflow.authoring.legacy import build_legacy_fixture, build_legacy_model
+from pyssp_workflow.authoring.registry import create_builder_registry
 from pyssp_workflow.authoring.report import report_builds
 
 __all__ = [
@@ -28,6 +31,7 @@ __all__ = [
     "build_legacy_model",
     "build_model",
     "build_analysis",
+    "create_builder_registry",
     "derive_ssd_from_sysml",
     "derive_ssp_from_sysml",
     "derive_analysis_from_sysml",

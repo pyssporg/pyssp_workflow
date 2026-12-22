@@ -20,7 +20,8 @@ importable function and a node-ready work unit.
   definitions by default (`core_definitions=True`) and accept extra definition
   roots through `includes`, passed as repeated `--architecture`. The exported
   archive and every staged FMU are read and written through `pyssp_standard`;
-  `authoring` owns the order of work, not archive mechanics.
+  `authoring` owns the order of work, not archive mechanics. It also exposes
+  the explicit builder composition root described by (Module surface) `INFO-005`.
 - `binding` writes the chosen scenario binding into the built SSP.
 - `pyssp_simulate` then runs the built SSP.
 - `compare` measures one candidate result CSV against a reference.

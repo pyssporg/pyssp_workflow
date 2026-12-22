@@ -47,13 +47,18 @@ itself. SSP assembly and archive member ordering stay in `pyssp_standard`.
 | Module | Purpose | May import | Must not |
 | --- | --- | --- | --- |
 | `nodes` | scheduling policy over domain functions | `sequence_extensions`, every internal module, all of `pyssp_vv` | implement measurement or judgment |
-| `authoring` | SysML derivation, analysis and fixture builds, Modelica FMU build staged through `pyssp_standard` | stdlib, subprocess, `pyssp_standard`, `fixture`, `analysis` | `pyssp_vv`, `pyssp_sysml` |
+| `authoring` | SysML derivation, analysis and fixture builds, Modelica FMU build, explicit builder composition | stdlib, subprocess, `pyssp_standard`, `pycps_build`, `pyfmi_sysml`, `pyssp_sysml.builder`, `fixture`, `analysis` | `pyssp_vv` |
 | `binding` | `bind` writes one scenario binding, chosen by `mode`/`mapping`/`components`, into a built SSP and returns a `BindingResult` | `pyssp_standard`, `fixture` | `pyssp_vv`, `analysis`, reimplement SSP assembly |
 | `compare` | compose one result-CSV comparison | `pyssp_simulate`, `pyssp_vv.measure`, `pyssp_vv.evidence` | `pyssp_vv.judge` |
 | `fixture` | `BuiltFixture` record and artifact path helpers | `analysis` | perform a build or read a scenario |
 | `analysis` | analysis descriptor and standardized scenario artifacts as plain data | `pyssp_standard` | `pyssp_vv`, rewrite an SSV or SSM |
 
 Enforced by `tests/test_layering.py`.
+
+`authoring.create_builder_registry` has the sole upstream-type exception for a
+public signature: it accepts `pycps_build.Builder` addons and returns
+`pycps_build.BuilderRegistry`. The builder imports and registration policy live
+in `authoring.registry`; no other public signature may expose upstream types.
 
 The two rules that matter most:
 
@@ -88,5 +93,6 @@ None at present. The module surfaces were settled in `AD-004`.
 
 The dependency layout is settled: every sibling capability is a base dependency
 of the released wheel, declared as PEP 508 direct references and installed from
-their release assets. See `AD-003`. The SysML siblings are install-only and never
-imported (`AD-006`).
+their release assets. See `AD-003`. `pyfmi-interfaces` remains install-only. The
+explicit builder-composition imports listed above are the narrow exception to
+the SysML CLI-only boundary.

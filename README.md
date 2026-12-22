@@ -45,7 +45,7 @@ flow engine.
 
 | Module | Surface |
 | --- | --- |
-| `authoring` | SysML derivation through the `pyssp` CLI, analysis/model/fixture builds, legacy checked-in SSP builds, Modelica FMU build, build reporting |
+| `authoring` | SysML derivation through the `pyssp` CLI, analysis/model/fixture builds, legacy checked-in SSP builds, Modelica FMU build, explicit builder registries, build reporting |
 | `binding` | `bind`, which writes one scenario binding into a built SSP and returns a `BindingResult` |
 | `compare` | `ResultRef`, `ComparisonRequest`, `ComparisonRecord`, and `compare_csvs` |
 | `analysis` | `Experiment`, `AnalysisDescriptor`, `read_analysis_descriptor`, `Scenario`, `read_scenario`, `scenario_targets` |
@@ -56,6 +56,22 @@ flow engine.
 artifacts by path; both return plain records. `binding` reads the scenario SSV
 and SSM as read-only inputs. Measurement and judgment stay in `pyssp_vv`,
 simulation in `pyssp_simulate`, and SSP assembly in `pyssp_standard`.
+
+### Builder composition
+
+`create_builder_registry` is the explicit composition root for `pycps_build`.
+Each call creates a fresh `BuilderRegistry` and fresh standard builder instances
+with IDs `fmu`, `interop`, `rpr`, `csv`, `scenario`, `me_to_cs`, and `ssp`, in
+that registration order. Addon instances are registered afterwards as supplied.
+Duplicate IDs retain `BuilderRegistry` errors. The factory never invokes
+`default_registry`, `discover`, or `entry_points`.
+
+```python
+from pyssp_workflow.authoring import create_builder_registry
+
+registry = create_builder_registry()
+registry_with_addons = create_builder_registry(addons=(addon,))
+```
 
 ```text
 bind(build, ssv, *, set_name=None, mode="external"|"inline", ssm=None,
@@ -95,11 +111,11 @@ pip install "pyssp-workflow @ <release-wheel-url>"   # full runtime set
 pip install -e ".[dev]"                              # editable checkout plus test tools
 ```
 
-The base dependencies are `experimental-pyssp-standard`, `pyssp-simulate`,
-`pyssp-vv`, `sequence-extensions-flow`, `pyssp-sysml`, and `pyfmi-interfaces`.
-The two SysML-related packages are install-only: this package never imports them;
-`authoring` only shells out to the `pyssp` CLI. `pycps-sysml` arrives
-transitively with them.
+The base dependencies are `experimental-pyssp-standard`, `pycps-build`,
+`pyfmi-sysml`, `pyssp-simulate`, `pyssp-vv`, `sequence-extensions-flow`,
+`pyssp-sysml`, and `pyfmi-interfaces`. Only `pyfmi-interfaces` is install-only.
+`authoring` shells out to the `pyssp` CLI and imports public builder classes for
+explicit registry composition. `pycps-sysml` arrives transitively.
 
 ## Status
 

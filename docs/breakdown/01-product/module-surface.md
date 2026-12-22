@@ -9,13 +9,15 @@ status: current
 
 # Module surface
 
-The package exposes six module surfaces. Each returns plain records or paths.
+The package exposes six module surfaces. Most functions return plain records or
+paths; `authoring` also exposes the explicit `pycps_build` composition root.
 
 ## Modules
 
 - **`authoring`**: SysML derivation through the `pyssp` CLI, analysis, model,
   and fixture builds, legacy checked-in SSP builds, Modelica FMU build staged
-  through the `pyssp_standard` `FMU` facade, build reporting.
+  through the `pyssp_standard` `FMU` facade, explicit builder registries, and
+  build reporting.
 - **`binding`**: `bind`, which dispatches one scenario binding into a built SSP
   through `SSP.bind_parameters` and returns a `BindingResult`.
 - **`compare`**: `ResultRef`, `ComparisonRequest`, `ComparisonRecord`,
@@ -36,6 +38,14 @@ architecture vendors its own marker definitions passes `False` to omit the flag.
 
 They also take `includes=()`, one extra `--architecture` root per element,
 after the model root; the empty default adds nothing.
+
+`create_builder_registry(*, addons: Iterable[Builder] = ()) -> BuilderRegistry`
+creates a fresh registry and fresh `FmuBuilder`, `InteropBuilder`, `RprBuilder`,
+`CsvBuilder`, `ScenarioBuilder`, `MeToCsBuilder`, and `SspBuilder` instances on
+every call. Their IDs are `fmu`, `interop`, `rpr`, `csv`, `scenario`, `me_to_cs`,
+and `ssp`. It registers addon instances afterwards as supplied and retains
+`BuilderRegistry` duplicate-ID errors. It never invokes `default_registry`,
+`discover`, or `entry_points`.
 
 ## Data at the borders
 
