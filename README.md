@@ -45,8 +45,9 @@ flow engine.
 
 | Module | Surface |
 | --- | --- |
-| `authoring` | SysML derivation through the `pyssp` CLI, analysis/model/fixture builds, `unpack_ssp_archive` finalization, legacy checked-in SSP builds, Modelica FMU build, explicit builder registries, build reporting |
+| `authoring` | Graph-backed `build_ssp`, SysML derivation through the `pyssp` CLI, analysis/model/fixture builds, `unpack_ssp_archive` finalization, legacy checked-in SSP builds, Modelica FMU build, explicit builder registries, build reporting |
 | `binding` | `bind`, which writes one scenario binding into a built SSP and returns a `BindingResult` |
+| `cli` | Thin `build` command delegating to `authoring.build_ssp` |
 | `compare` | `ResultRef`, `ComparisonRequest`, `ComparisonRecord`, and `compare_csvs` |
 | `analysis` | `Experiment`, `AnalysisDescriptor`, `read_analysis_descriptor`, `Scenario`, `read_scenario`, `scenario_targets` |
 | `fixture` | `BuiltFixture` and the `artifacts_root`, `analysis_dir`, and `model_dir` path helpers |
@@ -72,6 +73,107 @@ from pyssp_workflow.authoring import create_builder_registry
 registry = create_builder_registry()
 registry_with_addons = create_builder_registry(addons=(addon,))
 ```
+
+### Graph-backed SSP builds
+
+`build_ssp` is the one-call Python surface for building a composition and its
+dependencies. It returns a `BuildResult`: `ssp` is the root SSP path and
+`artifacts` iterates over receipts with `node`, `builder`, `kind`, and `path`.
+
+```text
+build_ssp(architecture_dir, output_dir, composition, *, fmu_root=None,
+          selections=None, configuration=None, producer_config=None,
+          builder_options=None, core_definitions=True, includes=(),
+          registry=None) -> BuildResult
+```
+
+```python
+from pathlib import Path
+
+from pyssp_workflow.authoring import build_ssp
+
+result = build_ssp(
+    Path("models/demo/architecture"),
+    Path("artifacts/demo-build"),
+    "System",
+    fmu_root=Path("."),
+    selections={"source": "stepImplementation"},
+    configuration="Baseline",
+    producer_config={"Controller": "csv"},
+    builder_options={"Controller": {"copy_source_csv": True}},
+    includes=(Path("definitions/common"),),
+)
+
+print(result.ssp)
+for artifact in result.artifacts:
+    print(artifact.node, artifact.builder, artifact.kind, artifact.path)
+```
+
+`composition` names the root part definition. `selections` maps variation-point
+keys to variant names, `producer_config` maps part names to builder IDs, and
+`builder_options` maps part names to per-part option objects. `configuration`
+records the configuration that authored a selection. `fmu_root` resolves FMU
+source paths, while `includes` adds definition roots after the main architecture.
+Core definitions are included by default; pass `core_definitions=False` when the
+architecture declares its own. Python callers may supply a `registry`; omitting
+it selects the default registry behavior.
+
+The CLI exposes the same build without owning graph construction, producer
+selection, or artifact semantics:
+
+```bash
+pyssp-workflow build models/demo/architecture \
+  --output-dir artifacts/demo-build \
+  --composition System \
+  --fmu-root . \
+  --include definitions/common \
+  --select source=stepImplementation \
+  --configuration Baseline \
+  --producer Controller=csv \
+  --builder-options builder-options.json
+```
+
+`--include`, `--select`, and `--producer` may be repeated. Add
+`--no-core-definitions` only for an architecture that declares its own core
+definitions. The module entry point accepts identical arguments:
+
+```bash
+python -m pyssp_workflow.cli build models/demo/architecture \
+  --output-dir artifacts/demo-build
+```
+
+The JSON file contains one option object per part name:
+
+```json
+{
+  "Controller": {
+    "copy_source_csv": true
+  }
+}
+```
+
+On success, stdout contains the root path followed by one line per artifact
+receipt, in `BuildResult.artifacts` order:
+
+```text
+SSP: <root-ssp-path>
+Artifact: node=<node> builder=<builder-id> kind=<kind> path=<artifact-path>
+```
+
+Expected input and build failures return 1 and write one concise `error: ...`
+message to stderr. Argparse retains its standard help and usage-error behavior,
+including exit status 2 for invalid command lines. The CLI always uses
+`build_ssp`'s default registry; it has no discovery, custom-registry, cache,
+parallel, or retry options.
+
+`architecture_dir`, every include root, `fmu_root`, the builder-options JSON, and
+referenced source artifacts are read-only inputs. The required `output_dir` is
+the explicit destination for workflow-owned build output, including the root SSP
+and artifact receipts; keep unrelated files elsewhere. Building does not bind a
+scenario, run a simulation, compare results, or judge evidence. Scenario binding
+remains a separate explicit `binding` step after the build.
+
+### Binding
 
 ```text
 bind(build, ssv, *, set_name=None, mode="external"|"inline", ssm=None,

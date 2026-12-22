@@ -54,8 +54,12 @@ retry. It does not implement the capabilities it composes.
 - **Explicit paths.** Public functions take paths and return paths or plain
   data. No ambient working-directory lookups, no open handles.
 - **No upstream types in public signatures** beyond the package that owns them.
-  Sole exception: `authoring.create_builder_registry` accepts
-  `pycps_build.Builder` addons and returns `pycps_build.BuilderRegistry`.
+  Deliberate builder-composition exceptions: `authoring.create_builder_registry`
+  accepts `pycps_build.Builder` addons and returns `pycps_build.BuilderRegistry`;
+  the optional `registry` parameters of `authoring.build_ssp`, `build_model`, and
+  `build_fixture` accept `pycps_build.BuilderRegistry` so callers can compose
+  custom builders without discovery. Workflow-owned build results contain no
+  upstream receipt or execution types.
 - **Inputs are read-only.**
 
 `tests/test_layering.py` enforces the import rules. Fix the code, not the test.

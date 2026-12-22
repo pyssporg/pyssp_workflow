@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns the output path.
 - `authoring.create_builder_registry` explicitly composes fresh standard
   builder instances and caller-supplied addons without entry-point discovery.
+- Add graph-backed `authoring.build_ssp` builds, an opt-in fixture build path,
+  and the thin `pyssp-workflow build` / `python -m pyssp_workflow.cli` command.
+  The API and CLI report the root SSP and artifact receipts and support variant
+  selections, producer overrides, and per-part builder options.
 
 ### Changed
 

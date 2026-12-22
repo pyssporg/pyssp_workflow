@@ -3,79 +3,47 @@ id: CP-003
 type: capability
 title: Distribution
 summary: "Package identity, base dependencies, the dev extra, and installation of capabilities from their release assets."
-date: 2026-10-27
+date: 2026-12-22
 status: current
 ---
 
 # Distribution
 
-The package ships as `pyssp-workflow`, pre-alpha `0.3.0`.
+## Purpose
 
-## Package identity
+The packager assessing an installable workflow uses this distribution contract to identify dependencies and release readiness; without it, editable graph evidence can be mistaken for compatible released wheels.
 
-- Name: `pyssp-workflow`.
-- Version: `0.3.0`.
-- Description: "Composable build, run, compare, and verify workflows for SSP
-  models."
-- Requires Python `>=3.11`.
-- License: MIT.
-- Authors: pyssporg contributors.
-- Keywords: ssp, fmi, simulation, workflow, verification.
-- Classifier: Development Status 2 - Pre-Alpha.
-- Classifier: Intended Audience Science/Research.
-- Classifier: MIT License.
-- Classifier: Python 3, 3.11, 3.12.
-- Classifier: Topic Scientific/Engineering.
+---
 
-## Install
+Package metadata identifies pyssp-workflow 0.4.1 as pre-alpha, MIT-licensed, and
+requiring Python 3.11 or later. The current working tree declares a console entry
+point and only the development extra; every directly owned capability pin remains
+a base dependency.
 
-```bash
-git clone https://github.com/pyssporg/pyssp_workflow.git
-cd pyssp_workflow
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-```
+| Distribution | Pinned release | Role in the current tree |
+| --- | --- | --- |
+| experimental-pyssp-standard | 0.9.4.dev0 | SSP and scenario artifacts |
+| pycps-build | 0.2.0 | Graph, runner, and registries |
+| pyfmi-sysml | 0.3.0 | Selected architecture loader and builders |
+| pyssp-simulate | 0.4.0 | Simulation composition |
+| pyssp-vv | 0.3.0 | Measurement, evidence, and judgment |
+| sequence-extensions-flow | 3.2.0 | Optional node scheduling |
+| pyssp-sysml | 0.7.0 | SysML CLI and SSP builder |
+| pyfmi-interfaces | 0.7.0 | Install-only FMI support |
 
-## Dependencies
+The dialect pycps-sysml is transitive again: the SysML siblings own its pin, and
+workflow calls the public pyfmi-sysml loader rather than importing the dialect
+loader directly. Only pyfmi-interfaces remains install-only. The development
+extra contains pytest and ruff, and the console metadata names pyssp-workflow.
 
-- `dependencies`: the whole runtime set, as PEP 508 direct references to
-  sibling release assets: `experimental-pyssp-standard` `v0.9.4.dev0`,
-  `pycps-build` `v0.2.0`, `pyfmi-sysml` `v0.3.0`, `pyssp-simulate` `v0.4.0`,
-  `pyssp-vv` `v0.3.0`, `sequence-extensions-flow` `v3.2.0`,
-  `pyssp-sysml` `v0.7.0`, and `pyfmi-interfaces` `v0.7.0`.
-- Only `pyfmi-interfaces` is install-only; `pycps-sysml` arrives transitively
-  with one owner per pin.
-- Sibling tags must exist before this package is released; an unreleased tag
-  makes the wheel uninstallable (see the `pyproject.toml` dependency comment).
-- During development the same capabilities are installed from their
-  release assets via `requirements-dev.txt`, so no leading `-e`-offline clone of
-  the dependency tree is needed.
-- The names are reserved for the first PyPI release (see `AD-003`).
+Editable sibling checkouts currently provide the public APIs used by the verified
+graph implementation. Released-wheel compatibility remains open for pycps-build,
+pyfmi-sysml, and pyssp-sysml: their pinned assets are incompatible or unverified
+against this working tree, and no clean wheel install, network release check, or
+new workflow release has occurred. Current dependency pins must not be presented
+as proof that the graph API or CLI works from released wheels.
 
-## Extras
-
-Only `dev`: `pytest>=8`, `ruff>=0.6`. Every capability is a base dependency,
-so no capability extra exists. `pyfmi-interfaces` stays install-only.
-
-## Release assets
-
-Each `v<version>` release carries `pyssp_workflow-<version>-py3-none-any.whl`
-and `pyssp_workflow-<version>.tar.gz`; the sdist ships only this package's
-sources, with the capability wheels pulled in as release-asset dependencies.
-
-## Status
-
-- Pre-alpha `0.3.0`.
-- Module surfaces, dependency rules, node contract, and catalog are
-  established.
-- `authoring`, `binding`, `compare`, `analysis`, `fixture` are implemented.
-- The optional node layer wraps SysML derivation and evidence writing.
-
-## Owns
-
-- What a consumer can install and which base dependencies and extras exist today.
-
-## Excludes
-
-- Capability installation: `INFO-004`.
-- Module surfaces: `INFO-005`.
+A release is ready only when compatible sibling release assets exist and a clean
+install repeats the API, CLI, and real-fixture verification. Until then, the
+honest distribution state is editable implementation evidence plus an open
+released-wheel gate.

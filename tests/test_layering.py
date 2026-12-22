@@ -21,9 +21,10 @@ INTERNAL_DEPENDENCIES = {
     "binding": frozenset({"fixture", "analysis"}),
     "compare": frozenset(),
     "nodes": frozenset({"fixture", "analysis", "authoring", "binding", "compare"}),
+    "cli": frozenset({"authoring"}),
 }
 
-#: Only the node layer may decide acceptability; there is no CLI layer.
+#: Only the node layer may decide acceptability.
 JUDGE_ALLOWED = ("nodes",)
 AUTHORING_MUST_NOT_IMPORT = ("pyssp_vv",)
 

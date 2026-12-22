@@ -21,8 +21,14 @@ Records live in the cold-storage archive; extract one with `pb archive read <ID>
   One module per responsibility; study, binding, compare, and fixture name the records they own.
 - **AD-005** — One bind Call Instead of a Binding Record Union · accepted · 2026-10-27 · `AD-005`
   Binding is one bind call with mode, mapping, and components axes; the Binding union is gone.
-- **AD-006** — SysML Install Bundle — Pin Without Import · accepted · 2026-11-05 · `AD-006`
+- **AD-006** — SysML Install Bundle — Pin Without Import · superseded · 2026-11-05 · `AD-006`
   pyssp_workflow carries the SysML/FMI siblings as an install-only extra and never imports them.
+- **AD-007** — Graph-Backed Builds Behind Workflow-Owned Results · superseded · 2026-12-22 · `AD-007`
+  Compose public graph/runner APIs through an opt-in build surface while released-wheel verification remains open.
+- **AD-008** — Builders Resolve FMU Metadata for SSP Assembly · accepted · 2026-12-22 · `AD-008`
+  Builders own metadata-relative FMU targets and SSP resources; workflow executes, protects, publishes, and records.
+- **AD-009** — Publish Through an Explicit BuildContext Root · accepted · 2026-12-22 · `AD-009`
+  BuildContext carries the final publication destination so metadata-source guards protect read-only inputs before reset.
 
 ### Implementation
 

@@ -3,50 +3,51 @@ id: INFO-004
 type: info
 title: Install model
 summary: Capabilities installed from release assets; cross-repo development in a flat ecosystem checkout.
-date: 2026-10-23
+date: 2026-12-22
 status: current
 ---
 
 # Install model
 
-This package no longer vendors its compiled capabilities under `3rd_party/`.
-They are declared as **base dependencies in `pyproject.toml`**, each a PEP 508
-direct reference to that capability's release asset, and installed without any
-submodules or local checkout.
+## Purpose
 
-| Distribution | Upstream | Used by |
-| --- | --- | --- |
-| `experimental-pyssp-standard` | `pyssporg/pyssp_standard_exp` | `authoring`, `analysis`, `binding` |
-| `pycps-build` | `pyssporg/pycps_build` | `authoring` builder registry |
-| `pycps-sysml` | `pyssporg/pycps_sysml` | transitive, not imported |
-| `pyfmi-sysml` | `pyssporg/pyfmi_sysml` | `authoring` standard FMU builders |
-| `pyfmi-interfaces` | `pyssporg/pyfmi_interfaces` | base dependency, not imported |
-| `pyssp-simulate` | `pyssporg/pyssp_simulate` | `compare` |
-| `pyssp-sysml` | `pyssporg/pyssp_sysml` | `authoring` CLI and `SspBuilder` |
-| `pyssp-vv` | `pyssporg/pyssp_vv` | `compare` (measure, evidence), `nodes` (judge, evidence) |
-| `sequence-extensions-flow` | `pyssporg/sequence_extensions` | `nodes` |
+The developer preparing a workflow environment uses this install model to choose release or editable dependencies; without it, a flat workspace's working graph APIs can be mistaken for a verified release installation.
 
-The checkout is the experimental `pyssp_standard` fork
-(`pyssporg/pyssp_standard_exp`); the import package stays
-`pyssp_standard`. Its release asset is built from its `alpha` branch.
+---
 
-## Development layout
+The package does not vendor capability submodules. Its base dependencies are PEP
+508 direct references to sibling release assets, and a normal editable install of
+this repository resolves those assets (`pyproject.toml:28-44`). Only
+`pyfmi-interfaces` is install-only.
 
-```bash
-git clone <this repository>
-cd pyssp_workflow
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-```
+| Distribution | Current composition role |
+| --- | --- |
+| `experimental-pyssp-standard` | SSP and scenario artifacts |
+| `pycps-build` | Graph, runner, context, and registry |
+| `pycps-sysml` | Transitive dialect owned by SysML siblings |
+| `pyfmi-sysml` | Selected architecture loader and FMI builders |
+| `pyssp-sysml` | SysML CLI and metadata-led SSP builder |
+| `pyssp-simulate` | Simulation composition |
+| `pyssp-vv` | Comparison, evidence, and node judgment |
+| `sequence-extensions-flow` | Optional node scheduling |
+| `pyfmi-interfaces` | Install-only FMI bundle support |
 
-The editable install brings the whole capability set from the release wheels.
-`requirements-dev.txt` (a single `-e ".[dev]"` line) pulls the same set from
-the dependencies declared in `pyproject.toml`, including `sequence_extensions`
-(the node/flow engine, Python 3.11+), the SysML CLI, and the public builder
-classes composed by `authoring`.
+The experimental standard checkout supplies the `pyssp_standard` import package;
+its release asset comes from the fork's alpha branch. Workflow uses
+`pyfmi_sysml.load_architecture`, so the dialect is transitive again and its pin
+has one owner rather than a second direct reference here.
 
-For **cross-repo development** of several capability trees at once, do not add
-vendored submodules here. Check all of the repositories out side by side (for
-example in the `pyssp_dev` ecosystem workspace) and install each tree
-editable. Bump a capability the normal way: release it, then update the
-`@ <url>` direct reference in this `pyproject.toml` to the new asset.
+For cross-repository graph development, use the flat ecosystem checkout and
+install each sibling working tree editable into one interpreter. This environment
+supports selected loading, generic publication roots, metadata-led SSP assembly,
+and real consumer acceptance. Do not add vendored submodules or unreleased URLs.
+
+The released-wheel route remains a separate gate. Current pycps-build,
+pyfmi-sysml, and pyssp-sysml assets are incompatible or unverified for this working
+tree, and no clean wheel install has occurred. A normal editable install from
+release assets therefore must not be offered as proof of the new build route.
+
+After compatible sibling releases exist, update their direct references through
+the normal release process and repeat API, CLI, and real-fixture checks in a clean
+wheel environment. Until that evidence exists, use the flat editable workspace
+for graph development and retain the release limitation in every status claim.

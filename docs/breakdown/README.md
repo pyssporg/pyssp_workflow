@@ -13,15 +13,15 @@ organized, and how those claims are checked.
   `02-architecture/` and `05-operation/`)
 - `04-verification/` — how do we know it satisfies the requirements?
 - `05-operation/` — how do authors run, maintain, release?
-- `06-evolution/` — what controlled changes come next? (absent: no candidates
-  are tracked here)
+- `06-evolution/` — what controlled changes come next? Open the selected IMP
+  and its active plan before implementation.
 - the decision archive (`docs/archive/archive.zip`) — the flat, dated decision
   stream: history, never current state; read via `pb archive`, never browsed
 
 ## Boundary Rule
 
 A document's home is the layer whose question it answers; information flows
-downward only. Current state lives in the layer leaves, history in the decision
-archive (`docs/archive/archive.zip`, read via `pb archive`), tracking in the
-generated registers (`design-choice-log.md`, `traceability-map.md`) — this file
-indexes current state only.
+downward only. Current state lives in the layer leaves, open work in
+`06-evolution/`, and history in the decision archive (`docs/archive/archive.zip`,
+read via `pb archive`). The generated registers (`design-choice-log.md`,
+`traceability-map.md`) index decisions; this file indexes the layer entry points.

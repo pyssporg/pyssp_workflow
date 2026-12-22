@@ -3,98 +3,56 @@ id: INFO-005
 type: info
 title: Module surface
 summary: "Public module surfaces, the bind signature and its four placements, and the plain records they return."
-date: 2026-10-27
+date: 2026-12-22
 status: current
 ---
 
 # Module surface
 
-The package exposes six module surfaces. Most functions return plain records or
-paths; `authoring` also exposes the explicit `pycps_build` composition root.
+## Purpose
 
-## Modules
+The caller selecting a public workflow surface uses this contract to choose functions and interpret returned values; without it, upstream execution objects and workflow-owned results can be confused.
 
-- **`authoring`**: SysML derivation through the `pyssp` CLI, analysis, model,
-  and fixture builds, legacy checked-in SSP builds, Modelica FMU build staged
-  through the `pyssp_standard` `FMU` facade, explicit builder registries, and
-  build reporting.
-- **`binding`**: `bind`, which dispatches one scenario binding into a built SSP
-  through `SSP.bind_parameters` and returns a `BindingResult`.
-- **`compare`**: `ResultRef`, `ComparisonRequest`, `ComparisonRecord`,
-  `compare_csvs`.
-- **`analysis`**: `Experiment`, `AnalysisDescriptor`, `read_analysis_descriptor`,
-  `Scenario`, `read_scenario`, `scenario_targets`.
-- **`fixture`**: `BuiltFixture` and the `artifacts_root`, `analysis_dir`,
-  `model_dir` path helpers.
-- **`nodes`**: optional scheduling wrappers `derive_ssd`, `derive_ssp`,
-  `derive_analysis`, `write_bundle`.
+---
 
-`derive_ssd_from_sysml`, `derive_ssp_from_sysml`,
-`derive_analysis_from_sysml`, `build_analysis`, `build_model`, and
-`build_fixture` take `core_definitions=True`. The default appends
-`--core-definitions` to the `pyssp` arguments because this ecosystem's
-architectures rely on `pycps_sysml`'s packaged core definitions. A caller whose
-architecture vendors its own marker definitions passes `False` to omit the flag.
+Seven modules form the public surface. Paths and frozen workflow records cross these borders; upstream execution objects do not.
 
-They also take `includes=()`, one extra `--architecture` root per element,
-after the model root; the empty default adds nothing.
-
-`unpack_ssp_archive(archive_path: Path | str, model_dir: Path | str) -> Path`
-resets `model_dir`, recursively unpacks the read-only SSP archive and its FMUs
-with overwrite enabled, strips model-exchange metadata through the `FMU`
-facade, and returns `model_dir`. `build_model` uses it after successful SSP
-derivation, so earlier output survives derivation failure; finalization itself
-is not atomic.
-
-`create_builder_registry(*, addons: Iterable[Builder] = ()) -> BuilderRegistry`
-creates a fresh registry and fresh `FmuBuilder`, `InteropBuilder`, `RprBuilder`,
-`CsvBuilder`, `ScenarioBuilder`, `MeToCsBuilder`, and `SspBuilder` instances on
-every call. Their IDs are `fmu`, `interop`, `rpr`, `csv`, `scenario`, `me_to_cs`,
-and `ssp`. It registers addon instances afterwards as supplied and retains
-`BuilderRegistry` duplicate-ID errors. It never invokes `default_registry`,
-`discover`, or `entry_points`.
-
-## Data at the borders
-
-- `compare` reads result CSVs by path.
-- `analysis` reads the descriptor and scenario artifacts by path.
-- Both return plain records.
-- `binding` reads the scenario SSV and SSM as read-only inputs.
-- Measurement and judgment stay in `pyssp_vv`.
-- Simulation stays in `pyssp_simulate`.
-- SSP assembly stays in `pyssp_standard`.
-
-## Bind signature
+| Module | Public responsibility |
+| --- | --- |
+| `authoring` | Graph and legacy builds, derivation, registries, and reporting |
+| `binding` | `bind` and `BindingResult` for four scenario placements |
+| `cli` | Thin `build` delegation to `authoring.build_ssp` |
+| `compare` | Comparison requests, records, and `compare_csvs` |
+| `analysis` | Experiment, descriptor, and scenario artifacts |
+| `fixture` | `BuiltFixture` and explicit artifact path helpers |
+| `nodes` | Optional derivation and evidence scheduling wrappers |
 
 ```text
-bind(build, ssv, *, set_name=None, mode="external"|"inline", ssm=None,
-     mapping="attach"|"flatten", components=None) -> BindingResult
+build_ssp(architecture_dir, output_dir, composition, *, fmu_root=None,
+          selections=None, configuration=None, producer_config=None,
+          builder_options=None, core_definitions=True, includes=(),
+          registry=None) -> BuildResult
 ```
 
-- `mode` places the parameter set externally or inline.
-- `mapping` keeps SSV member names (`attach`) or resolves them to SSP target
-  names through the optional SSM (`flatten`).
-- `bind` is a dispatcher: every placement delegates to `SSP.bind_parameters`.
-  Resource names, tree walks, and SSV writing live in `pyssp_standard`; the
-  workflow keeps the allowed combinations, the root-binding and target-SSD
-  gates, and the per-component filtering.
-- External attached copies SSV and, when given, SSM as resources.
-- External flattened writes a generated target-keyed SSV.
-- Inline attached writes a root set plus the attached mapping.
-- Inline flattened writes a root set, or per-component sets when `components`
-  is given.
-- `BindingResult` reports the SSP, mode, mapping, parameter set, resources,
-  written components, and parameter count.
-- Parameters keep their SSV type: Boolean, Integer, Real, String.
-- Value reading and mapping resolution come from `pyssp_standard`
-  (`SSV.parameters_by_name`, `SSM.resolve`).
+`BuildResult` and `BuildArtifact` are frozen records for the root SSP and graph-ordered receipts.
+Each artifact names its node, builder, kind, and path (`src/pyssp_workflow/authoring/graph.py:24-39`).
+The public FMI loader resolves selections once with configuration retained as provenance; graph and
+context share that selected architecture (`src/pyssp_workflow/authoring/graph.py:123-150`). An omitted
+registry creates the standard registry, while a supplied registry reaches the runner unchanged.
 
-## Owns
+Workflow checks bidirectional input overlap and validates result paths before resetting output.
+Generated receipts and the root publish beneath `output_dir`; external prebuilt receipts retain
+read-only external paths (`src/pyssp_workflow/authoring/graph.py:95-112`). No workflow metadata
+staging or target scanning remains.
 
-- The public module boundaries, names, and value shapes promised to callers.
+`build_model` and `build_fixture` forward producer and builder option maps unchanged on the opt-in
+graph route, then use `unpack_ssp_archive`; legacy routing rejects graph-only options
+(`src/pyssp_workflow/authoring/build.py:85-158`). `create_builder_registry` returns fresh standard
+builders and caller addons without discovery. Archive finalization recursively unpacks SSP and FMUs,
+strips model-exchange metadata, and returns the model path (`src/pyssp_workflow/authoring/build.py:63-82`).
 
-## Excludes
-
-- Module dependency rules: `INFO-002`.
-- Node names and output ownership: `INFO-003`.
-- Promised capability flow: `CP-001`.
+`bind(build, ssv, *, set_name=None, mode="external"|"inline", ssm=None,
+mapping="attach"|"flatten", components=None) -> BindingResult` supports external
+or inline placement with attached or flattened mapping. It returns the SSP,
+placement, parameter set, resources, components, and parameter count while
+leaving scenario inputs read-only (`src/pyssp_workflow/binding.py:22-49`).

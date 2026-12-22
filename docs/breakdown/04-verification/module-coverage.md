@@ -3,52 +3,51 @@ id: TEST-003
 type: test
 title: Module test coverage
 summary: "Per-module pytest files exercise the public surfaces; no coverage tool or coverage threshold is configured."
-date: 2026-10-27
+date: 2026-12-22
 status: current
 ---
 
 # Module test coverage
 
-`tests/` holds seven files and 57 test functions. Each public module has a
-matching file.
+## Purpose
 
-## Files
+The verifier judging the corrected build slice uses this evidence map to reproduce coverage and its limits; without it, editable passes can be mistaken for released-wheel acceptance or a clean full suite.
 
-- `test_authoring_build.py`: 13 tests. Fixture builds per analysis, artifact roots,
-  explicit packaging, build report, legacy SSP builds, Modelica FMU build.
-- `test_binding.py`: 17 tests. The four placements, `set_name`, component
-  selection, rejected combinations, typed parameter preservation.
-- `test_compare.py`: 6 tests. Metric table, record round-trip, legacy
-  status/error ignored, missing out dir, missing signal, reference and result
-  prefixes.
-- `test_fixture.py`: 5 tests. Artifact root default and override, analysis and
-  model directories, their distinctness.
-- `test_layering.py`: 7 tests. Import graph and capability markers (`TEST-001`).
-- `test_nodes_import.py`: 3 tests. The optional node layer requires the flow
-  subpackage and fails with a hint; `write_bundle` and `derive_analysis` are
-  exported.
-- `test_analysis.py`: 7 tests. Descriptor reading, standard artifact decoding,
-  scenario targets and rejected mappings.
+---
 
-## Configuration
+Fourteen workflow test files cover 135 collected cases. Ten graph tests exercise
+result retention, default registries, absolute and include-only source guards,
+bidirectional overlap, selected loading, pre-reset validation, and opt-in options
+(`tests/test_authoring_graph.py:129-576`). Eleven CLI cases cover delegation,
+options, failures, help, and module entry (`tests/test_cli.py:46-269`).
 
-- `pyproject.toml` sets `pythonpath = ["src"]`.
-- `testpaths = ["tests"]`.
-- `xfail_strict = true`.
-- `addopts = "-q"`.
-- CI runs `python -m pytest`.
+Distribution tests now require the dialect to remain transitive and reject a
+second direct pin (`tests/test_distribution.py:49-56`). Other files cover legacy
+authoring, analysis, binding, bundle output, comparison, fixture policy, markers,
+layering, and optional nodes. No coverage tool or threshold is configured.
 
-## Gap
+The 20-case real consumer module covers typed Step/Sine and body
+oneStage/twoStages selections, include-only GainOffset fallback, generated CSV,
+prebuilt CLI, and opt-in `build_model`/`build_fixture` acceptance
+(`../ssp_references/tests/test_graph_fixture.py:658-901`). These cases prove
+selected graphs and packages, metadata-only inclusion, real producer options,
+read-only inputs, external prebuilt receipts, layout, and binding separation.
 
-- No coverage tool is configured.
-- No coverage threshold exists.
-- Coverage of a module is asserted by its file, not measured.
+Final verified editable results are:
 
-## Owns
+- `python -m pytest -m 'not slow'` in `pyfmi_sysml`: 363 passed, 9 skipped,
+  4 deselected.
+- `python -m pytest` in `pyssp_sysml`: 463 passed.
+- `python -m pytest -m 'not slow'` in `pycps_build`: 21 passed.
+- `python -m pytest ../ssp_references/tests/test_graph_fixture.py`: 20 passed,
+  with one existing scenario warning.
+- `python -m pytest` in `pyssp_workflow`: 133 passed, 2 failed. Only the
+  pre-existing bundle persistence (`tests/test_bundle.py:15`) and nodes
+  missing-flow-subpackage (`tests/test_nodes_import.py:53`) cases failed.
+- Ruff passed in `pycps_build`, `pyfmi_sysml`, `pyssp_sysml`, `pyssp_workflow`,
+  and the changed `ssp_references` test.
 
-- Which test file covers which public module, and the pytest configuration.
-
-## Excludes
-
-- The import-graph assertions: `TEST-001`.
-- The CI job that runs the suite: `TEST-004`.
+Released wheels for pycps-build, pyfmi-sysml, and pyssp-sysml remain incompatible
+or unverified. No network release check or clean wheel install occurred, so this
+evidence establishes corrected editable behavior only. A new failure or a
+released-wheel compatibility claim without a clean install invalidates it.

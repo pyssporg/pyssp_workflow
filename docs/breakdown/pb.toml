@@ -6,6 +6,7 @@ repo_root = "../.."
 index = "README.md"
 log = "design-choice-log.md"
 traceability = "traceability-map.md"
+banner = "<!-- GENERATED FILE — do not edit. Regenerate with `pb registers`. -->"
 
 # Records keep their cited ids: ADR -> AD, DD -> IMD.
 [ids]

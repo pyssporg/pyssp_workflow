@@ -12,9 +12,12 @@ The build steps reset their output directory and leave their inputs untouched:
 """
 
 from pyssp_workflow.authoring.build import (
+    BuildArtifact,
+    BuildResult,
     build_analysis,
     build_fixture,
     build_model,
+    build_ssp,
     unpack_ssp_archive,
 )
 from pyssp_workflow.authoring.derive import (
@@ -29,6 +32,8 @@ from pyssp_workflow.authoring.registry import create_builder_registry
 from pyssp_workflow.authoring.report import report_builds
 
 __all__ = [
+    "BuildArtifact",
+    "BuildResult",
     "DEFAULT_TIMEOUT_SECONDS",
     "build_fixture",
     "build_fmu_from_modelica",
@@ -36,6 +41,7 @@ __all__ = [
     "build_legacy_model",
     "build_model",
     "build_analysis",
+    "build_ssp",
     "create_builder_registry",
     "derive_ssd_from_sysml",
     "derive_ssp_from_sysml",

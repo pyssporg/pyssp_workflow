@@ -43,6 +43,9 @@ dependencies = [
   "pyfmi-interfaces @ https://github.com/pyssporg/pyfmi_interfaces/releases/download/v0.7.0/pyfmi_interfaces-0.7.0-py3-none-any.whl",
 ]
 
+[project.scripts]
+pyssp-workflow = "pyssp_workflow.cli:main"
+
 [project.optional-dependencies]
 # Base dependencies cover every sibling the package uses; dev adds the runner.
 dev = ["pytest>=8", "ruff>=0.6"]
