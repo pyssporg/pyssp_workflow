@@ -11,7 +11,12 @@ The build steps reset their output directory and leave their inputs untouched:
 ``architecture_dir`` and the legacy ``source_dir`` are read-only.
 """
 
-from pyssp_workflow.authoring.build import build_analysis, build_fixture, build_model
+from pyssp_workflow.authoring.build import (
+    build_analysis,
+    build_fixture,
+    build_model,
+    unpack_ssp_archive,
+)
 from pyssp_workflow.authoring.derive import (
     DEFAULT_TIMEOUT_SECONDS,
     derive_analysis_from_sysml,
@@ -36,4 +41,5 @@ __all__ = [
     "derive_ssp_from_sysml",
     "derive_analysis_from_sysml",
     "report_builds",
+    "unpack_ssp_archive",
 ]

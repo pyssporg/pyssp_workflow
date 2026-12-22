@@ -9,11 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `authoring.unpack_ssp_archive` resets an output directory, recursively unpacks
+  a read-only SSP archive and its FMUs, strips model-exchange metadata, and
+  returns the output path.
 - `authoring.create_builder_registry` explicitly composes fresh standard
   builder instances and caller-supplied addons without entry-point discovery.
 
 ### Changed
 
+- `build_model` preserves earlier model output when SSP derivation fails;
+  subsequent archive finalization remains non-atomic.
 - Add direct release-wheel dependencies on `pycps-build` v0.2.0 and
   `pyfmi-sysml` v0.3.0.
 

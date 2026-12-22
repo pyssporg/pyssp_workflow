@@ -26,6 +26,7 @@ from pyssp_workflow.authoring import (
     build_fmu_from_modelica,
     build_legacy_model,
     report_builds,
+    unpack_ssp_archive,
 )
 from pyssp_workflow.authoring import build as authoring_build
 from pyssp_workflow.authoring import derive as authoring_derive
@@ -780,6 +781,99 @@ def _write_model_description(path: Path, interface_type: str) -> None:
         ),
         encoding="utf-8",
     )
+
+
+def test_unpack_ssp_archive_is_public() -> None:
+    assert authoring.unpack_ssp_archive is unpack_ssp_archive
+    assert "unpack_ssp_archive" in authoring.__all__
+    assert "unpack_ssp_archive" in authoring_build.__all__
+
+
+def test_unpack_ssp_archive_removes_stale_output_and_returns_model_dir(
+    tmp_path: Path,
+) -> None:
+    archive = tmp_path / "model.ssp"
+    _write_ssp_archive(archive)
+    model = tmp_path / "model"
+    model.mkdir()
+    stale = model / "stale.txt"
+    stale.write_text("old output", encoding="utf-8")
+
+    output = unpack_ssp_archive(str(archive), model)
+
+    assert output == model
+    assert not stale.exists()
+    assert (model / "SystemStructure.ssd").is_file()
+
+
+def test_unpack_ssp_archive_preserves_the_archive(tmp_path: Path) -> None:
+    archive = tmp_path / "model.ssp"
+    _write_ssp_archive(archive)
+    original = archive.read_bytes()
+
+    unpack_ssp_archive(archive, tmp_path / "model")
+
+    assert archive.read_bytes() == original
+
+
+def test_unpack_ssp_archive_recursively_unpacks_and_strips_fmus(
+    tmp_path: Path,
+) -> None:
+    description = tmp_path / "fmu_source" / "modelDescription.xml"
+    _write_model_description(description, "ModelExchange")
+    fmu_archive = tmp_path / "demo.fmu"
+    with ZipFile(fmu_archive, "w") as bundle:
+        bundle.write(description, "modelDescription.xml")
+    archive = tmp_path / "model.ssp"
+    _write_ssp_archive(archive)
+    with ZipFile(archive, "a") as bundle:
+        bundle.write(fmu_archive, "resources/nested/demo.fmu")
+    model = tmp_path / "model"
+
+    unpack_ssp_archive(archive, model)
+
+    unpacked_description = (
+        model / "resources" / "nested" / "demo" / "modelDescription.xml"
+    )
+    assert unpacked_description.is_file()
+    assert not (model / "resources" / "nested" / "demo.fmu").exists()
+    text = unpacked_description.read_text(encoding="utf-8")
+    assert "ModelExchange" not in text
+    assert "CoSimulation" in text
+
+
+def test_build_model_delegates_archive_finalization(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    architecture = tmp_path / "architecture"
+    architecture.mkdir()
+    model = tmp_path / "model"
+    derived: list[Path] = []
+    finalized: list[tuple[Path, Path]] = []
+
+    def fake_derive(architecture_path, output_path, composition, **kwargs):
+        assert Path(architecture_path) == architecture
+        assert composition == "System"
+        archive = Path(output_path)
+        _write_ssp_archive(archive)
+        derived.append(archive)
+        return archive
+
+    def fake_unpack(archive_path, model_dir):
+        archive = Path(archive_path)
+        assert archive.is_file()
+        finalized.append((archive, Path(model_dir)))
+        return Path(model_dir)
+
+    monkeypatch.setattr(authoring_build, "derive_ssp_from_sysml", fake_derive)
+    monkeypatch.setattr(authoring_build, "unpack_ssp_archive", fake_unpack)
+
+    output = authoring_build.build_model(architecture, model, "System")
+
+    assert output == model
+    assert len(derived) == 1
+    assert finalized == [(derived[0], model)]
 
 
 def _write_legacy_source(source: Path, *, nested: bool = False) -> None:

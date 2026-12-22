@@ -45,7 +45,7 @@ flow engine.
 
 | Module | Surface |
 | --- | --- |
-| `authoring` | SysML derivation through the `pyssp` CLI, analysis/model/fixture builds, legacy checked-in SSP builds, Modelica FMU build, explicit builder registries, build reporting |
+| `authoring` | SysML derivation through the `pyssp` CLI, analysis/model/fixture builds, `unpack_ssp_archive` finalization, legacy checked-in SSP builds, Modelica FMU build, explicit builder registries, build reporting |
 | `binding` | `bind`, which writes one scenario binding into a built SSP and returns a `BindingResult` |
 | `compare` | `ResultRef`, `ComparisonRequest`, `ComparisonRecord`, and `compare_csvs` |
 | `analysis` | `Experiment`, `AnalysisDescriptor`, `read_analysis_descriptor`, `Scenario`, `read_scenario`, `scenario_targets` |

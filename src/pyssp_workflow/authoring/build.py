@@ -58,6 +58,28 @@ def build_analysis(
     return analysis
 
 
+def unpack_ssp_archive(
+    archive_path: Path | str,
+    model_dir: Path | str,
+) -> Path:
+    """Reset ``model_dir`` and finalize the read-only SSP ``archive_path`` there.
+
+    Nested FMUs are unpacked recursively and model-exchange metadata is stripped
+    through the FMU facade. Returns ``model_dir``.
+    """
+    archive = Path(archive_path)
+    model = Path(model_dir)
+    reset_dir(model)
+    unpack_archive(
+        archive,
+        model,
+        recursive_fmus=True,
+        overwrite=True,
+    )
+    strip_model_exchange(model)
+    return model
+
+
 def build_model(
     architecture_dir: Path | str,
     model_dir: Path | str,
@@ -74,9 +96,10 @@ def build_model(
 ) -> Path:
     """Export the model SSP into ``model_dir`` and unpack its FMUs.
 
-    ``model_dir`` is an output and is reset; ``architecture_dir`` and
-    ``fmu_root`` are read-only. Model-exchange metadata is stripped from every
-    unpacked FMU. Returns ``model_dir``. ``selections`` resolves SysML variation
+    ``model_dir`` is an output and is reset after successful SSP derivation;
+    ``architecture_dir`` and ``fmu_root`` are read-only. Model-exchange metadata
+    is stripped from every unpacked FMU. Finalization is not atomic. Returns
+    ``model_dir``. ``selections`` resolves SysML variation
     points in ``composition`` at build time only; the counterpart selection must
     reach :func:`build_analysis` so the SSD and the SSV/SSM agree. The archive
     provenance names ``configuration`` when one authored the selection.
@@ -88,7 +111,6 @@ def build_model(
     architecture = Path(architecture_dir)
     model = Path(model_dir)
     fmu_base = Path(fmu_root) if fmu_root is not None else None
-    reset_dir(model)
     with tempfile.TemporaryDirectory(prefix=f"{model.name}_") as temp_dir:
         archive = Path(temp_dir) / "model.ssp"
         derive_ssp_from_sysml(
@@ -104,13 +126,7 @@ def build_model(
             core_definitions=core_definitions,
             includes=includes,
         )
-        unpack_archive(
-            archive,
-            model,
-            recursive_fmus=True,
-            overwrite=True,
-        )
-    strip_model_exchange(model)
+        unpack_ssp_archive(archive, model)
     return model
 
 
@@ -250,4 +266,9 @@ def build_fixture(
     }
 
 
-__all__ = ["build_fixture", "build_model", "build_analysis"]
+__all__ = [
+    "build_fixture",
+    "build_model",
+    "build_analysis",
+    "unpack_ssp_archive",
+]

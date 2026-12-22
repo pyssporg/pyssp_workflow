@@ -39,6 +39,13 @@ architecture vendors its own marker definitions passes `False` to omit the flag.
 They also take `includes=()`, one extra `--architecture` root per element,
 after the model root; the empty default adds nothing.
 
+`unpack_ssp_archive(archive_path: Path | str, model_dir: Path | str) -> Path`
+resets `model_dir`, recursively unpacks the read-only SSP archive and its FMUs
+with overwrite enabled, strips model-exchange metadata through the `FMU`
+facade, and returns `model_dir`. `build_model` uses it after successful SSP
+derivation, so earlier output survives derivation failure; finalization itself
+is not atomic.
+
 `create_builder_registry(*, addons: Iterable[Builder] = ()) -> BuilderRegistry`
 creates a fresh registry and fresh `FmuBuilder`, `InteropBuilder`, `RprBuilder`,
 `CsvBuilder`, `ScenarioBuilder`, `MeToCsBuilder`, and `SspBuilder` instances on
